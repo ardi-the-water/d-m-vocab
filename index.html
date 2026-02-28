@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واژه‌نامه جامع دیجیتال مارکتینگ | علی خداکرمی (mykhweb)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4f46e5', // Indigo 600
+                        secondary: '#0ea5e9', // Sky 500
+                        accent: '#f59e0b', // Amber 500
+                        dark: '#1e293b', // Slate 800
+                        light: '#f8fafc', // Slate 50
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base & Custom Scrollbar */
+        body { background-color: #f8fafc; color: #334155; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Chart Container Requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) { .chart-container { height: 280px; } }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        /* Glassmorphism & Cards */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .term-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+        .term-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #cbd5e1;
+        }
+
+        .highlight {
+            background-color: #fef08a; /* yellow-200 */
+            color: #854d0e; /* yellow-800 */
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-primary selection:text-white">
+
+    <!-- Chosen Palette: Modern Indigo & Sky with Slate neutrals. Gives a tech-savvy, agency-level professional vibe fitting for mykhweb. -->
+    <!-- Application Structure Plan: The SPA uses a sticky glassmorphism header for persistent navigation. The Hero section establishes branding (Ali Khodakarami & mykhweb) and introduces the value. Below that, a Chart.js visualization provides a macro-view of the content domains. The core interaction is the Glossary Grid, equipped with a debounced real-time search, category filters, and animated cards to make exploring 120+ terms effortless and engaging. -->
+    <!-- Visualization & Content Choices: 
+         - Bar Chart (Chart.js): Maps the frequency of terms per marketing category. Goal: Analyze/Inform. Justification: Helps users immediately see which topics Google emphasizes the most. 
+         - Interactive Grid (HTML/JS): Displays terms. Goal: Organize. Interaction: Hover effects, category filtering, search highlighting. Justification: Best for browsing a large dictionary smoothly. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Canvas used for charts. Tailwind used for layout. -->
+
+    <!-- Header -->
+    <header class="glass-header sticky top-0 z-50 shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🚀</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black bg-clip-text text-transparent bg-gradient-to-l from-primary to-secondary">
+                        دیکشنری دیجیتال مارکتینگ
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">توسعه توسط <span class="text-primary font-bold">علی خداکرمی</span> (mykhweb)</p>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative group">
+                <span class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 group-focus-within:text-primary transition-colors">🔍</span>
+                <input type="text" id="searchInput" placeholder="جستجوی سریع بین تمامی اصطلاحات..." class="w-full pl-4 pr-12 py-3 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 bg-white/50 text-slate-700 transition-all shadow-sm">
+                <span id="searchCount" class="absolute inset-y-0 left-0 flex items-center pl-4 text-xs font-bold text-slate-400 hidden"></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        
+        <!-- Hero Section -->
+        <section class="mb-12 relative overflow-hidden rounded-3xl bg-dark text-white shadow-2xl animate-fade-in-up" style="animation-delay: 0.1s;">
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-primary blur-3xl opacity-20"></div>
+            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-secondary blur-3xl opacity-20"></div>
+            
+            <div class="relative z-10 p-8 md:p-14 text-center md:text-right flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1">
+                    <div class="inline-block px-4 py-1.5 rounded-full bg-white/10 text-secondary text-sm font-bold mb-4 backdrop-blur-sm border border-white/10">
+                        آپدیت 2026 ⚡️ فایل جامع گوگل
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-black mb-6 leading-tight">
+                        کامل‌ترین مرجع <span class="text-accent">دیجیتال مارکتینگ</span> برای رشد کسب‌وکار شما
+                    </h2>
+                    <p class="text-slate-300 text-lg leading-relaxed mb-6">
+                        من <strong class="text-white">علی خداکرمی</strong> هستم. در این پلتفرم تعاملی، تمام اصطلاحات رسمی دیجیتال مارکتینگ گوگل را برای شما جمع‌آوری و تحلیل کرده‌ام. تسلط به این مفاهیم، کلید موفقیت کمپین‌ها، سئو و شبکه‌های اجتماعی است.
+                    </p>
+                    <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+                        <a href="https://instagram.com/mykhweb" target="_blank" class="px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-bold hover:shadow-lg hover:shadow-primary/30 transition-all transform hover:-translate-y-1">
+                            📱 اینستاگرام من (mykhweb)
+                        </a>
+                        <button onclick="document.getElementById('glossary-section').scrollIntoView({behavior: 'smooth'})" class="px-6 py-3 rounded-xl bg-white/10 text-white font-bold hover:bg-white/20 transition-all border border-white/20">
+                            👇 شروع یادگیری
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden lg:flex w-1/3 justify-center">
+                    <div class="text-[120px] drop-shadow-2xl">🧠</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section class="mb-16 animate-fade-in-up" style="animation-delay: 0.2s;">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-6 gap-4">
+                <div>
+                    <h3 class="text-2xl font-bold text-dark mb-2 flex items-center gap-2">
+                        <span>📊</span> آنالیز داده‌های واژه‌نامه
+                    </h3>
+                    <p class="text-slate-500">پراکندگی موضوعی بیش از 120 مفهوم کلیدی بازاریابی دیجیتال.</p>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 text-sm font-bold text-primary">
+                    تعداد کل واژه‌ها: <span id="totalTermsCount">0</span>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Glossary Section -->
+        <section id="glossary-section" class="animate-fade-in-up" style="animation-delay: 0.3s;">
+            <div class="sticky top-[80px] z-40 bg-[#f8fafc]/95 backdrop-blur-md py-4 border-b border-slate-200 mb-8 -mx-4 px-4 md:mx-0 md:px-0 md:bg-transparent md:backdrop-blur-none md:border-none md:static">
+                <div class="flex flex-wrap gap-2 justify-center md:justify-start" id="filterContainer">
+                    <!-- Filters injected via JS -->
+                </div>
+            </div>
+
+            <div id="termsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Cards injected via JS -->
+            </div>
+            
+            <div id="noResults" class="hidden flex-col items-center justify-center py-20 text-center bg-white rounded-3xl border border-dashed border-slate-300">
+                <span class="text-6xl mb-6">🕵️‍♂️</span>
+                <h4 class="text-2xl font-bold text-dark mb-2">موردی پیدا نشد!</h4>
+                <p class="text-slate-500">عبارت جستجو شده در هیچکدام از واژه‌ها یا توضیحات وجود نداشت.</p>
+                <button onclick="document.getElementById('searchInput').value=''; document.getElementById('searchInput').dispatchEvent(new Event('input'));" class="mt-6 px-6 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-colors">
+                    پاک کردن جستجو
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-slate-300 py-12 mt-16 border-t-[6px] border-primary">
+        <div class="container mx-auto px-4 text-center">
+            <div class="text-4xl mb-4">🌟</div>
+            <h3 class="text-2xl font-black text-white mb-2">طراحی و توسعه توسط علی خداکرمی</h3>
+            <p class="mb-6 max-w-xl mx-auto text-slate-400">
+                این پلتفرم آموزشی با هدف ارتقای دانش دیجیتال مارکتینگ صاحبین کسب‌وکار و بازاریابان طراحی شده است. تمامی محتوا برگرفته از مستندات رسمی گوگل می‌باشد.
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="https://instagram.com/mykhweb" target="_blank" class="flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 hover:bg-primary text-white transition-all font-bold">
+                    <span>📱</span> اینستاگرام من: mykhweb
+                </a>
+            </div>
+            <p class="mt-12 text-sm text-slate-500 font-medium">© 2026 Ali Khodakarami. کلیه حقوق محفوظ است.</p>
+        </div>
+    </footer>
+
+    <!-- Back to top button -->
+    <button id="backToTop" class="fixed bottom-6 right-6 w-12 h-12 bg-primary text-white rounded-full shadow-xl opacity-0 invisible transition-all duration-300 flex items-center justify-center text-xl hover:bg-secondary hover:scale-110 z-50">
+        ↑
+    </button>
+
+    <script>
+        // FULL GLOSSARY DATA - ALL TERMS FROM PDF INCLUDED
+        const glossaryData = [
+            { en: "A/B testing", fa: "تست A/B", desc: "روشی برای تست که در آن دو نسخه از یک محتوا (مثل خط موضوع ایمیل) که تنها در یک متغیر متفاوتند، مقایسه می‌شوند تا مشخص شود کدام‌یک نتایج بهتری دارد.", cat: "analytics" },
+            { en: "Ad campaign", fa: "کمپین تبلیغاتی", desc: "برنامه‌ای عملی برای نحوه توزیع آنلاینِ یک یا چند گروه تبلیغاتی که بودجه، مکان هدف و تنظیمات مشترک دارند.", cat: "ads" },
+            { en: "Ad group", fa: "گروه تبلیغاتی", desc: "شامل یک یا چند تبلیغ با اهداف مشابه. کمپین‌ها از گروه‌های تبلیغاتی برای سازماندهی تبلیغات بر اساس موضوعات مشترک (مثل محصولات مختلف) استفاده می‌کنند.", cat: "ads" },
+            { en: "Affiliate marketing", fa: "بازاریابی وابسته (همکاری در فروش)", desc: "استراتژی‌ای که کسب‌وکارها به شرکا بابت ایجاد کلیک یا فروش از طریق لینک‌های اختصاصی، پورسانت می‌دهند. اینفلوئنسرها اغلب از این روش استفاده می‌کنند.", cat: "strategy" },
+            { en: "AI-driven chatbots", fa: "چت‌بات‌های مبتنی بر هوش مصنوعی", desc: "ربات‌هایی که با هر تعامل هوشمندتر می‌شوند. آنها زمینه را درک کرده و وظایف پیچیده‌تری مثل پیگیری سفارش را با مکالمه‌ای طبیعی انجام می‌دهند.", cat: "tech" },
+            { en: "Analytics", fa: "آنالیتیکس (تحلیل داده)", desc: "عملکرد شناسایی و استخراج اطلاعات معنادار از مجموعه‌های داده از طریق تجزیه و تحلیل.", cat: "analytics" },
+            { en: "Analytics tools", fa: "ابزارهای تحلیل داده", desc: "ابزارهایی که به کسب‌وکارها در جمع‌آوری، سازماندهی و تفسیر داده‌ها برای تصمیم‌گیری آگاهانه و بهبود نتایج کمک می‌کنند.", cat: "analytics" },
+            { en: "Algorithm", fa: "الگوریتم", desc: "مجموعه دستورالعمل‌ها و معیارهایی که یک پلتفرم برای انجام کار دنبال می‌کند؛ مثل تعیین محتوای نمایشی به کاربران در شبکه‌های اجتماعی.", cat: "tech" },
+            { en: "Alt text", fa: "متن جایگزین (آلت تکست)", desc: "توضیح کوتاه و متنی تصویر برای کمک به افراد نابینا. همچنین به موتورهای جستجو در درک تصاویر و بهبود سئو کمک می‌کند.", cat: "seo" },
+            { en: "Artificial intelligence (AI)", fa: "هوش مصنوعی", desc: "سیستم‌های کامپیوتری که وظایف شناختی مرتبط با هوش انسانی را انجام می‌دهند، مانند تحلیل داده‌ها برای درک رفتار مشتری.", cat: "tech" },
+            { en: "Audience retention", fa: "حفظ مخاطب", desc: "بررسی اینکه ویدیوی شما تا چه حد مخاطبان را درگیر نگه می‌دارد. کمک می‌کند بفهمید بینندگان کِی و چرا ویدیو را ترک می‌کنند.", cat: "analytics" },
+            { en: "Audience segmentation", fa: "بخش‌بندی مخاطبان", desc: "فرآیند تقسیم یک گروه از افراد به گروه‌های کوچکتر بر اساس معیارهای مشترک برای ارتباط بهتر و هدفمندتر.", cat: "strategy" },
+            
+            { en: "Backend system", fa: "سیستم بک‌اند", desc: "بخشی از یک اپلیکیشن یا سایت که عملکردها را مدیریت، درخواست‌ها را پردازش و داده‌ها را ذخیره می‌کند.", cat: "tech" },
+            { en: "Business profile", fa: "پروفایل کسب‌وکار", desc: "پروفایل‌هایی در دایرکتوری‌های آنلاین که به مشتریان کمک می‌کنند اطلاعات ضروری مثل جزئیات تماس کسب‌وکار را پیدا کنند.", cat: "seo" },
+            { en: "Bid", fa: "پیشنهاد قیمت (بید)", desc: "مبلغی که بازاریاب حاضر است به ازای هر بار کلیک مشتری روی تبلیغ یا تماس با کسب‌وکارش بپردازد.", cat: "ads" },
+            { en: "Bid strategy", fa: "استراتژی پیشنهاد قیمت", desc: "استراتژی متناسب با نوع کمپین و شبکه‌ها، برای تمرکز بر دریافت کلیک، نمایش، تبدیل (کانورژن) یا بازدید ویدیو.", cat: "ads" },
+            { en: "Bot", fa: "ربات / بات", desc: "مخفف ربات که به آن خزنده (Crawler) هم می‌گویند. برنامه‌ای که اینترنت را برای یافتن محتوا جستجو می‌کند.", cat: "tech" },
+            
+            { en: "Call to Action (CTA)", fa: "دعوت به اقدام", desc: "پیام یا دکمه‌ای که کاربر را ترغیب به انجام کاری می‌کند، مثل 'ثبت‌نام کنید' یا 'همین الان بخرید'.", cat: "strategy" },
+            { en: "Cart abandonment", fa: "رها کردن سبد خرید", desc: "زمانی که مشتری بالقوه کالایی را به سبد خرید اضافه می‌کند اما فرآیند خرید را کامل نمی‌کند.", cat: "strategy" },
+            { en: "Click-through-rate (CTR)", fa: "نرخ کلیک", desc: "درصد دریافت‌کنندگانی که روی یک یا چند لینک کلیک کرده‌اند نسبت به کل افرادی که محتوا یا ایمیل به آنها تحویل داده شده.", cat: "analytics" },
+            { en: "Click-to-open rate (CTOR)", fa: "نرخ کلیک به باز شدن", desc: "درصد دریافت‌کنندگان ایمیل که روی لینک کلیک کرده‌اند، نسبت به کل ایمیل‌های باز شده.", cat: "analytics" },
+            { en: "Content creation", fa: "تولید محتوا", desc: "تولید و اشتراک موادی مثل ویدیو، تصویر و پست برای درگیر کردن مخاطب، آگاهی از برند و تعامل آنلاین.", cat: "social" },
+            { en: "Content marketing", fa: "بازاریابی محتوایی", desc: "خلق و اشتراک مطالب آنلاین برای ایجاد علاقه به محصولات یا خدمات از طریق جلب توجه افراد.", cat: "strategy" },
+            { en: "Conversions", fa: "تبدیل‌ها (کانورژن)", desc: "تکمیل فعالیتی که به موفقیت کسب‌وکار کمک می‌کند، مثل انجام خرید یا ثبت‌نام در لیست ایمیل.", cat: "analytics" },
+            { en: "Conversion rate", fa: "نرخ تبدیل", desc: "درصد کاربران یا بازدیدکنندگان سایت که یک اقدام یا تبدیل مورد نظر را تکمیل کرده‌اند.", cat: "analytics" },
+            { en: "Conversion rate optimisation (CRO)", fa: "بهینه‌سازی نرخ تبدیل", desc: "فرآیند افزایش درصد کاربران یا بازدیدکنندگانی که یک اقدام دلخواه را در سایت انجام می‌دهند.", cat: "strategy" },
+            { en: "Cost per click (CPC)", fa: "هزینه هر کلیک", desc: "مبلغی که یک بازاریاب در صورت کلیک افراد روی تبلیغش پرداخت می‌کند.", cat: "ads" },
+            { en: "Custom user interface", fa: "رابط کاربری سفارشی", desc: "امکان طراحی تجربه کاربری منحصر‌به‌فرد برای دستگاه‌های موبایل که قابلیت استفاده را بهبود می‌بخشد.", cat: "tech" },
+            { en: "Customer journey", fa: "سفر مشتری", desc: "مسیری که مشتریان از آشنایی با محصول تا رسیدن به پاسخ سوالات و در نهایت انجام خرید طی می‌کنند.", cat: "strategy" },
+            { en: "Customer journey map", fa: "نقشه سفر مشتری", desc: "نقشه‌ای که هر قدم مشتری را تجسم کرده و فرصت‌های کلیدی برای تعامل و تبدیل آنها را مشخص می‌کند.", cat: "strategy" },
+            { en: "Customer personas", fa: "پرسونای مشتری", desc: "نماینده انواع خاصی از مشتریان که کمک می‌کند پیام‌ها را با درک نیازها، رفتارها و اهدافشان شخصی‌سازی کنید.", cat: "strategy" },
+            { en: "CRM", fa: "مدیریت ارتباط با مشتری", desc: "ابزارها و استراتژی‌هایی برای مدیریت تعاملات با مشتریان جهت بهبود روابط و پیگیری میزان مشارکت.", cat: "tech" },
+            { en: "Customer feedback", fa: "بازخورد مشتری", desc: "اطلاعاتی که مشتریان درباره تجربیات خود می‌دهند، از جمله نظرات، شکایات، کیفیت محصول و سرعت ارسال.", cat: "strategy" },
+            { en: "Customer segmentation", fa: "بخش‌بندی مشتریان", desc: "تقسیم مخاطبان به گروه‌های هدفمند بر اساس دموگرافی، رفتار یا علایق برای ساخت استراتژی شخصی‌سازی شده.", cat: "strategy" },
+            { en: "Customer service chatbot", fa: "چت‌بات خدمات مشتری", desc: "برنامه‌ای برای چت آنلاین که به سوالات پاسخ می‌دهد و تیم شما را برای حل مسائل پیچیده‌تر آزاد می‌گذارد.", cat: "tech" },
+            { en: "Customer touchpoints", fa: "نقاط تماس مشتری", desc: "هرگونه تعامل مشتری با برند در طول مسیر خرید. بهینه‌سازی آنها باعث اعتمادسازی و وفاداری می‌شود.", cat: "strategy" },
+
+            { en: "Dashboard", fa: "داشبورد", desc: "یک نمایشگر بصری که معیارها، بینش‌ها و داده‌های عملکرد را به صورت لحظه‌ای پیگیری و نشان می‌دهد.", cat: "analytics" },
+            { en: "Data analytics", fa: "تحلیل داده‌ها", desc: "نظارت و ارزیابی داده‌ها برای به دست آوردن بینش‌های قابل اجرا.", cat: "analytics" },
+            { en: "Data-driven attribution", fa: "مدل‌سازی اسناد مبتنی بر داده", desc: "بررسی نقاط تماس در کانال‌های مختلف برای نشان دادن اینکه چگونه این تعاملات منجر به کانورژن می‌شوند.", cat: "analytics" },
+            { en: "Data reporting", fa: "گزارش‌دهی داده‌ها", desc: "سازماندهی و خلاصه‌سازی داده‌ها برای پیگیری عملکرد در تلاش‌های بازاریابی.", cat: "analytics" },
+            { en: "Digital marketing channels", fa: "کانال‌های دیجیتال مارکتینگ", desc: "هر روش یا پلتفرمی که کسب‌وکار برای رسیدن به مخاطب هدف آنلاین استفاده می‌کند (مثل سایت و سوشال مدیا).", cat: "strategy" },
+            { en: "Digital marketing strategy", fa: "استراتژی دیجیتال مارکتینگ", desc: "برنامه عملی برای نحوه استفاده از کانال‌های دیجیتال جهت دستیابی به اهداف بازاریابی بلندمدت.", cat: "strategy" },
+            { en: "Display advertising", fa: "تبلیغات نمایشی", desc: "تبلیغات بصری که در وب‌سایت‌ها ظاهر می‌شوند، اغلب به شکل بنر، تصویر یا ویدیو.", cat: "ads" },
+            { en: "Domain name", fa: "نام دامنه", desc: "آدرس وب‌سایت شما که جایگزین آدرس عددی IP می‌شود تا کاربران به راحتی شما را پیدا کنند.", cat: "seo" },
+
+            { en: "e-Commerce", fa: "تجارت الکترونیک", desc: "فروش محصولات و خدمات به‌صورت آنلاین از طریق وب‌سایت‌ها، اپلیکیشن‌ها و مارکت‌پلیس‌ها.", cat: "strategy" },
+            { en: "Earned channels", fa: "کانال‌های اکتسابی", desc: "نظرات مشتریان، پوشش‌های رسانه‌ای و اشتراک‌گذاری‌های ارگانیک که توسط دیگران در مورد برند ایجاد می‌شود.", cat: "social" },
+            { en: "Email bounce rate", fa: "نرخ پرش ایمیل", desc: "درصد ایمیل‌های ارسالی که به دلیل پر بودن اینباکس یا آدرس اشتباه به گیرنده تحویل داده نشده‌اند.", cat: "analytics" },
+            { en: "Email campaign", fa: "کمپین ایمیلی", desc: "مجموعه‌ای از ایمیل‌ها که با هدفی مشخص به مخاطبان خاصی برای افزایش فروش یا اطلاع‌رسانی ارسال می‌شود.", cat: "ads" },
+            { en: "Email Marketing", fa: "ایمیل مارکتینگ", desc: "ارسال پیام به لیستی از مشترکین برای اشتراک‌گذاری اطلاعات، هدایت فروش یا ایجاد جامعه کاربری.", cat: "strategy" },
+            { en: "Ethics", fa: "اصول اخلاقی", desc: "اصول اخلاقی که تصمیم‌گیری‌ها را هدایت کرده و انتظاراتی را برای رفتار و ارتباط تعیین می‌کنند.", cat: "strategy" },
+
+            { en: "Gemini", fa: "جمینای", desc: "دستیار هوش مصنوعی مولد گوگل برای مکالمات طبیعی، تولید محتوا، خلاصه‌سازی و ایده‌پردازی.", cat: "tech" },
+            { en: "Generative AI", fa: "هوش مصنوعی مولد", desc: "نوعی از هوش مصنوعی که می‌تواند محتوای جدید مانند متن، تصویر یا رسانه‌های دیگر تولید کند.", cat: "tech" },
+            { en: "Global marketplace", fa: "بازار جهانی", desc: "بازاری که به کسب‌وکارها امکان دسترسی به مشتریان در سراسر جهان را از طریق پلتفرم‌های دیجیتال می‌دهد.", cat: "strategy" },
+            { en: "Google Ads", fa: "گوگل ادز", desc: "پلتفرم تبلیغات آنلاین گوگل که کسب‌وکارها را با مشتریان بالقوه در سرچ، یوتیوب و سایت‌های دیگر متصل می‌کند.", cat: "ads" },
+            { en: "Google Analytics", fa: "گوگل آنالیتیکس", desc: "پلتفرمی برای تحلیل عمیق ترافیک سایت و رفتار کاربران برای تصمیم‌گیری داده‌محور.", cat: "analytics" },
+            { en: "Google Alerts", fa: "هشدارهای گوگل", desc: "ابزاری برای نظارت لحظه‌ای بر نام بردن از برند شما یا روندهای صنعت در وب.", cat: "seo" },
+            { en: "Google Search Console", fa: "گوگل سرچ کنسول", desc: "ابزاری برای بررسی عملکرد سایت در نتایج جستجو، یافتن کلمات کلیدی و شناسایی مشکلات فنی سئو.", cat: "seo" },
+            { en: "GPS", fa: "سیستم موقعیت‌یاب جهانی", desc: "استفاده از اطلاعات ماهواره‌ای برای محاسبه مکان. گوشی‌ها و اپلیکیشن‌ها از آن برای یافتن لوکیشن استفاده می‌کنند.", cat: "tech" },
+
+            { en: "Influencer-generated content", fa: "محتوای تولیدشده توسط اینفلوئنسر", desc: "پستی که توسط شخص تاثیرگذار برای تبلیغ برند ساخته می‌شود و باید قانوناً به عنوان اسپانسر شده مشخص شود.", cat: "social" },
+            { en: "Influencer marketing", fa: "اینفلوئنسر مارکتینگ", desc: "استفاده از افراد تأثیرگذار برای تأیید یا معرفی برند یا محصول به فالوورهایشان.", cat: "social" },
+            { en: "Insight", fa: "بینش (اینسایت)", desc: "اطلاعات عمیقی که از طریق تحقیق یا تحلیل داده کشف شده و می‌توان استراتژی بازاریابی را بر اساس آن بهبود داد.", cat: "analytics" },
+            { en: "Interactive elements", fa: "عناصر تعاملی", desc: "ویژگی‌هایی مانند نظرسنجی‌ها یا سوالات درون ویدیوها که بینندگان را به تعامل مستقیم تشویق می‌کنند.", cat: "social" },
+            { en: "Internationalisation", fa: "بین‌المللی‌سازی", desc: "طراحی محصولات و خدمات به گونه‌ای که برای بازارهای چندین کشور مختلف مناسب باشند.", cat: "strategy" },
+            { en: "IP address", fa: "آدرس آی‌پی", desc: "آدرس عددی منحصربه‌فرد برای هر سرور که کمک می‌کند کامپیوترها در اینترنت یکدیگر را پیدا کنند.", cat: "tech" },
+
+            { en: "Key Performance Indicator (KPI)", fa: "شاخص کلیدی عملکرد", desc: "معیار قابل اندازه‌گیری که برای ارزیابی میزان موفقیت کسب‌وکار در رسیدن به اهدافش استفاده می‌شود.", cat: "analytics" },
+            { en: "Keywords", fa: "کلمات کلیدی", desc: "عبارات جستجویی که افراد برای یافتن اطلاعات، محصولات یا خدمات در فضای آنلاین استفاده می‌کنند.", cat: "seo" },
+            { en: "Keyword stuffing", fa: "بمباران کلمات کلیدی", desc: "اضافه کردن بیش‌ازحد کلمات کلیدی به محتوا که باعث غیرطبیعی شدن متن شده و به سئو لطمه می‌زند.", cat: "seo" },
+
+            { en: "Legislation", fa: "قوانین حاکم", desc: "مجموعه‌ای از قوانین که توسط یک نهاد حاکم در یک منطقه یا کشور وضع می‌شوند.", cat: "strategy" },
+            { en: "Local business", fa: "کسب‌وکار محلی", desc: "کسب‌وکارهایی که به مشتریان نزدیک از نظر جغرافیایی (مثلا در شعاع ۱۰ مایلی) خدمات می‌دهند.", cat: "strategy" },
+            { en: "Local directories", fa: "دایرکتوری‌های محلی", desc: "سایت‌هایی مثل بیزینس پروفایل گوگل که پروفایل کسب‌وکارها را میزبانی کرده و در جستجوهای محلی نمایش می‌دهند.", cat: "seo" },
+            { en: "Localise", fa: "بومی‌سازی", desc: "انطباق محصول یا محتوا از نظر زبانی، فرهنگی و عملکردی برای پاسخگویی به نیازهای بازار محلی.", cat: "strategy" },
+
+            { en: "Macro conversion", fa: "تبدیل کلان (اصلی)", desc: "اقدام تکمیل‌شده بزرگ در سایت که موفقیت اصلی را نشان می‌دهد؛ مثل خرید یا ثبت فرم.", cat: "analytics" },
+            { en: "Macro influencer", fa: "ماکرو اینفلوئنسر", desc: "اینفلوئنسرهایی که حدود ۱ میلیون فالوور یا کمتر دارند.", cat: "social" },
+            { en: "Manual CPC", fa: "هزینه کلیک دستی", desc: "اجازه می‌دهد کسب‌وکار خودش حداکثر مبلغ پرداختی برای هر کلیک را تعیین کند (برخلاف مدل هوش مصنوعی).", cat: "ads" },
+            { en: "Max CPC", fa: "حداکثر هزینه کلیک", desc: "بالاترین مبلغی که تعیین می‌کنید تا بابت یک کلیک روی تبلیغاتتان بپردازید.", cat: "ads" },
+            { en: "Mega influencer", fa: "مگا اینفلوئنسر", desc: "افراد تأثیرگذار با ۱ میلیون فالوور یا بیشتر.", cat: "social" },
+            { en: "Metrics", fa: "معیارها (متریک‌ها)", desc: "اندازه‌گیری‌های عددی قابل کمی‌سازی برای پیگیری و ارزیابی یک هدف تجاری.", cat: "analytics" },
+            { en: "Micro conversion", fa: "تبدیل خرد", desc: "اقداماتی که نشان می‌دهند کاربر در مسیر خرید قرار دارد، مثل افزودن به سبد خرید یا تماشای ویدیو محصول.", cat: "analytics" },
+            { en: "Micro influencer", fa: "میکرو اینفلوئنسر", desc: "افراد تأثیرگذار با ۱۰۰ هزار فالوور یا کمتر.", cat: "social" },
+            { en: "Mission & Mission statement", fa: "مأموریت و بیانیه مأموریت", desc: "دلیل وجود کسب‌وکار که نشان می‌دهد چه می‌کند و چطور خودش را از رقبا متمایز می‌سازد (تمرکز بر حال).", cat: "strategy" },
+            { en: "Mobile apps", fa: "اپلیکیشن‌های موبایل", desc: "برنامه‌های دانلودی روی موبایل یا تبلت که دسترسی سریع به خدمات را فراهم می‌کنند.", cat: "tech" },
+
+            { en: "Nano influencer", fa: "نانو اینفلوئنسر", desc: "افراد تأثیرگذار با ۱۰ هزار فالوور یا کمتر.", cat: "social" },
+            { en: "Native upload", fa: "بارگذاری مستقیم", desc: "آپلود مستقیم ویدیو درون پلتفرمی مثل تیک‌تاک یا یوتیوب به جای اشتراک‌گذاری لینک از جای دیگر.", cat: "social" },
+            { en: "Natural language processing capabilities", fa: "پردازش زبان طبیعی (NLP)", desc: "توانایی هوش مصنوعی برای درک زبان انسان، که استخراج بینش از نظرات کاربران را آسان می‌کند.", cat: "tech" },
+            { en: "Offline functionality", fa: "عملکرد آفلاین", desc: "ویژگی اپلیکیشن‌های موبایل که اجازه می‌دهد بدون اینترنت از امکانات ضروری استفاده کرد.", cat: "tech" },
+            { en: "Omnichannel", fa: "یکپارچگی همه‌کاناله", desc: "رویکردی که برند تجربه‌ای یکپارچه برای مشتری در تمامی کانال‌ها (فروشگاه فیزیکی، سایت، موبایل) ایجاد می‌کند.", cat: "strategy" },
+            { en: "Online marketplace", fa: "مارکت‌پلیس آنلاین", desc: "وب‌سایت شخص ثالث که محصولات چندین فروشنده مختلف را می‌فروشد (مثل آمازون).", cat: "strategy" },
+
+            { en: "Organic search", fa: "جستجوی ارگانیک", desc: "یافتن سایت‌ها در موتورهای جستجو بدون پرداخت هیچ هزینه‌ای برای تبلیغات.", cat: "seo" },
+            { en: "Owned channels", fa: "کانال‌های تحت تملک", desc: "پلتفرم‌هایی که برند مستقیماً کنترل می‌کند (مثل سایت، وبلاگ و پیج سوشال مدیای خودش).", cat: "social" },
+
+            { en: "Paid advertising", fa: "تبلیغات پولی", desc: "ترویج دیجیتال که برندها برای نمایش محتوای خود در پلتفرم‌ها پول پرداخت می‌کنند.", cat: "ads" },
+            { en: "Paid channels", fa: "کانال‌های پولی", desc: "ترویج‌های دیجیتال پولی مانند تبلیغات و محتوای اسپانسری.", cat: "ads" },
+            { en: "Pay-per-click (PPC)", fa: "پرداخت به ازای هر کلیک", desc: "مدل تبلیغات دیجیتال که در آن تبلیغ‌دهنده تنها در صورت کلیک کاربر روی تبلیغ، هزینه پرداخت می‌کند.", cat: "ads" },
+            { en: "Payment services", fa: "خدمات پرداخت", desc: "سرویس‌هایی که به افراد اجازه می‌دهند تراکنش‌هایی مانند خریدهای آنلاین را انجام دهند.", cat: "tech" },
+            { en: "Product recommendation engine", fa: "موتور پیشنهاد محصول", desc: "نرم‌افزار هوش مصنوعی که سلیقه مشتری را یاد گرفته و محصولات مناسب را به او پیشنهاد می‌دهد.", cat: "tech" },
+            { en: "Points model", fa: "مدل امتیازی", desc: "برنامه وفاداری که به مشتریان معادل پولی که در چندین خرید خرج می‌کنند، امتیاز می‌دهد.", cat: "strategy" },
+            { en: "Progressive Web Apps (PWA)", fa: "اپلیکیشن پیش‌رونده وب", desc: "سایت‌هایی که در مرورگر اجرا می‌شوند اما ویژگی‌هایی شبیه اپلیکیشن (مثل نوتیفیکیشن) دارند و نیازی به نصب ندارند.", cat: "tech" },
+            { en: "Push notifications", fa: "اعلان‌های پوش", desc: "قابلیت ارسال اعلان‌های لحظه‌ای به کاربران از طریق اپلیکیشن موبایل برای درگیری بیشتر.", cat: "social" },
+
+            { en: "Qualitative data", fa: "داده‌های کیفی", desc: "اطلاعات توصیفی که با عدد بیان نمی‌شوند؛ مثل نظرات کاربران یا لحن صحبت آن‌ها درباره برند.", cat: "analytics" },
+            { en: "Quality score", fa: "امتیاز کیفیت", desc: "رتبه‌ای از ۱ تا ۱۰ که موتور جستجو به تبلیغات می‌دهد تا مرتبط بودن کلمات کلیدی، تبلیغ و صفحه فرود را بسنجد.", cat: "ads" },
+            { en: "Quantitative data", fa: "داده‌های کمی", desc: "داده‌هایی که به شکل عدد قابل اندازه‌گیری‌اند، مثل تعداد فالوورها یا میزان فروش در ماه.", cat: "analytics" },
+            { en: "Quarter 1 (Q1)", fa: "سه‌ماهه اول", desc: "سه ماه اول سال میلادی. زمان هدف‌گذاری و شروع پروژه‌های جدید برای کسب‌وکارها.", cat: "strategy" },
+            { en: "Quarter 2 (Q2)", fa: "سه‌ماهه دوم", desc: "سه ماه دوم سال. زمانی که کسب‌وکارها عملکرد خود را ارزیابی و برنامه‌ها را در صورت نیاز اصلاح می‌کنند.", cat: "strategy" },
+            { en: "Quarter 3 (Q3)", fa: "سه‌ماهه سوم", desc: "سه ماه سوم سال. زمان حفظ تکانه فروش یا آماده‌سازی برای فصل شلوغ تعطیلات زمستانی.", cat: "strategy" },
+            { en: "Quarter 4 (Q4)", fa: "سه‌ماهه چهارم", desc: "سه ماه پایانی سال. برای بسیاری از کسب‌وکارها حیاتی‌ترین زمان تمرکز روی فروش تعطیلات است.", cat: "strategy" },
+
+            { en: "Rank", fa: "رتبه", desc: "موقعیت یک صفحه وب در صفحه نتایج موتور جستجو که توسط الگوریتم تعیین می‌شود.", cat: "seo" },
+            { en: "Relevance", fa: "میزان ارتباط", desc: "میزان تطابق محتوای یک سایت یا پست شبکه اجتماعی با عبارت جستجو شده.", cat: "seo" },
+            { en: "Responsive design", fa: "طراحی واکنش‌گرا (ریسپانسیو)", desc: "طراحی سایت به گونه‌ای که چیدمان آن به‌طور خودکار با اندازه صفحه هر دستگاه (موبایل، تبلت، دسکتاپ) تنظیم شود.", cat: "seo" },
+            { en: "Retargeting", fa: "هدف‌گیری مجدد", desc: "نمایش تبلیغات به افرادی که قبلاً از سایت بازدید کرده‌اند اما خریدی انجام نداده‌اند.", cat: "ads" },
+            { en: "Return on investment (ROI)", fa: "نرخ بازگشت سرمایه", desc: "معیار سنجش میزان سودی که از یک سرمایه‌گذاری به دست آمده نسبت به هزینه‌ای که برای آن شده.", cat: "analytics" },
+            { en: "Rule-based chatbots", fa: "چت‌بات‌های مبتنی بر قانون", desc: "ربات‌هایی که از مجموعه قوانین ثابت برای پاسخ به سوالات ساده (مثل ساعت کاری) پیروی می‌کنند.", cat: "tech" },
+
+            { en: "Sales data", fa: "داده‌های فروش", desc: "اطلاعاتی درباره فعالیت‌های فروش، تعاملات مشتریان و نحوه عملکرد کسب‌وکار.", cat: "analytics" },
+            { en: "Search algorithm", fa: "الگوریتم جستجو", desc: "فرآیند خودکار که به یافتن اطلاعات برای پاسخگویی به درخواست کاربر کمک می‌کند.", cat: "seo" },
+            { en: "Search engine", fa: "موتور جستجو", desc: "برنامه‌ای که با خزش در وب و ایندکس محتوا، اطلاعات مرتبط با درخواست کاربر را پیدا می‌کند.", cat: "seo" },
+            { en: "Search engine marketing (SEM)", fa: "بازاریابی موتور جستجو", desc: "افزایش دیده شدن سایت در نتایج جستجو از طریق پرداخت هزینه و تبلیغات پولی.", cat: "ads" },
+            { en: "Search engine optimisation (SEO)", fa: "بهینه‌سازی موتور جستجو", desc: "فرآیند افزایش دیده شدن سایت در نتایج ارگانیک موتورهای جستجو برای جذب ترافیک.", cat: "seo" },
+            { en: "Search engine results pages (SERPs)", fa: "صفحات نتایج جستجو", desc: "صفحاتی که پس از انجام یک جستجو توسط کاربر نمایش داده می‌شوند.", cat: "seo" },
+            { en: "Search query", fa: "عبارت جستجو", desc: "کلماتی که توسط کاربر در موتور جستجو وارد می‌شوند.", cat: "seo" },
+            { en: "SMART goals", fa: "اهداف اسمارت", desc: "روشی برای هدف‌گذاری که می‌گوید اهداف باید مشخص، قابل اندازه‌گیری، دست‌یافتنی، مرتبط و زمان‌دار باشند.", cat: "strategy" },
+            { en: "Social commerce", fa: "تجارت اجتماعی", desc: "فروش مستقیم محصولات از طریق پلتفرم‌های شبکه‌های اجتماعی (مثل فروشگاه اینستاگرام).", cat: "social" },
+            { en: "Social media", fa: "شبکه‌های اجتماعی", desc: "ابزارهای دیجیتالی که به کاربران امکان تولید و اشتراک‌گذاری عمومی محتوا را می‌دهند.", cat: "social" },
+            { en: "Social media analytics", fa: "تحلیل شبکه‌های اجتماعی", desc: "جمع‌آوری و تحلیل داده‌ها از شبکه‌های اجتماعی برای تصمیم‌گیری آگاهانه.", cat: "analytics" },
+            { en: "Social media engagement", fa: "تعامل شبکه‌های اجتماعی", desc: "اقداماتی که افراد در شبکه‌های اجتماعی انجام می‌دهند (مثل لایک، کامنت، شیر، سیو و منشن).", cat: "social" },
+            { en: "Social media management tools", fa: "ابزارهای مدیریت شبکه‌های اجتماعی", desc: "نرم‌افزارهایی برای یکپارچه‌سازی اکانت‌ها، ارسال پست و دریافت بینش عملکردی در یک مکان.", cat: "social" },
+            { en: "Social media marketing", fa: "بازاریابی شبکه‌های اجتماعی", desc: "ایجاد و ترویج محتوا در سوشال مدیا برای افزایش تعامل، آگاهی از برند و وفاداری مشتری.", cat: "social" },
+            { en: "Social media monitoring tools", fa: "ابزارهای پایش سوشال مدیا", desc: "ابزارهایی برای ردیابی منشن‌های برند و رقبا جهت مطلع ماندن و درگیر شدن در مکالمات مرتبط.", cat: "social" },
+            { en: "Social media report", fa: "گزارش شبکه‌های اجتماعی", desc: "سندی که داده‌های فعالیت در شبکه‌های اجتماعی را در یک دوره زمانی جمع‌آوری و تحلیل می‌کند.", cat: "analytics" },
+            { en: "Social listening tool", fa: "ابزار گوش دادن اجتماعی", desc: "نرم‌افزاری که منشن‌های برند، کلمات کلیدی و بازخوردها را از چندین شبکه در یک مکان ردیابی می‌کند.", cat: "social" },
+            { en: "Social share", fa: "اشتراک‌گذاری اجتماعی", desc: "زمانی که یک مشتری محصول یا خدماتی را با فالوورهای خود در شبکه‌های اجتماعی به اشتراک می‌گذارد.", cat: "social" },
+            { en: "Spam", fa: "اسپم (هرزنامه)", desc: "ایمیل‌های ناخواسته انبوه که بدون رضایت ارسال می‌شوند. ایمیل‌های غیرمرتبط هم ممکن است اسپم شناخته شوند.", cat: "strategy" },
+            { en: "Storyboarding", fa: "استوری‌بوردینگ", desc: "فرآیند برنامه‌ریزی بصری ویدیو صحنه به صحنه، برای سازماندهی دیالوگ‌ها و زوایای دوربین.", cat: "social" },
+            { en: "Subject Line", fa: "خط موضوع", desc: "اولین متنی که گیرنده ایمیل می‌بیند. باید محتوای ایمیل را خلاصه کرده و جذاب باشد.", cat: "ads" },
+            { en: "Subscriber", fa: "مشترک", desc: "آدرس ایمیلی که با رضایت خود برای دریافت ایمیل از برندها ثبت‌نام کرده است.", cat: "strategy" },
+            { en: "SWOT", fa: "تحلیل سوات", desc: "ممیزی که نقاط قوت (Strengths)، ضعف (Weaknesses)، فرصت‌ها (Opportunities) و تهدیدهای (Threats) شرکت را مشخص می‌کند.", cat: "strategy" },
+
+            { en: "Target audience", fa: "مخاطب هدف", desc: "گروه مشخصی از مصرف‌کنندگان که هدفِ جذب برای محصولات یا خدمات شرکت هستند.", cat: "strategy" },
+            { en: "Target market", fa: "بازار هدف", desc: "گروه گسترده‌تری از مصرف‌کنندگان (حتی بین‌المللی) که شرکت قصد فروش به آنها را دارد.", cat: "strategy" },
+            { en: "The 'See, Think, Do, Care' framework", fa: "چارچوب ببین، فکر کن، انجام بده، اهمیت بده", desc: "مدلی برای ترسیم مراحل سفر مشتری: آگاهی، در نظر گرفتن، تبدیل، و وفاداری پس از خرید.", cat: "strategy" },
+            { en: "Translate", fa: "ترجمه", desc: "تبدیل محتوای متنی یا گفتاری از زبانی به زبان دیگر با حفظ معنای اصلی.", cat: "strategy" },
+
+            { en: "User-generated content (UGC)", fa: "محتوای تولیدشده توسط کاربر", desc: "محتوایی که توسط مشتریان ساخته شده و برند را نشان می‌دهد. ارگانیک (بدون پول) یا پولی.", cat: "social" },
+            { en: "User experience (UX)", fa: "تجربه کاربری", desc: "احساس کاربر در زمان تعامل با محصول یا سایت. UX خوب یعنی سایت راحت، جذاب و پاسخگوی نیاز باشد.", cat: "seo" },
+            { en: "USP (Unique Selling Proposition)", fa: "مزیت رقابتی منحصر‌به‌فرد", desc: "توضیحی روشن از اینکه چرا محصول یا خدمات شما از رقبایتان بهتر و متمایز است.", cat: "strategy" },
+
+            { en: "Values", fa: "ارزش‌ها", desc: "اصول اخلاقی و رفتاری کسب‌وکار که تعیین می‌کند سازمان چگونه باید رفتار و ارتباط برقرار کند.", cat: "strategy" },
+            { en: "Video analytics", fa: "تحلیل ویدیو", desc: "ارائه بینش درباره مخاطب ویدیو (دموگرافی، عادات بازدید). کمک می‌کند بفهمید کدام بخش ویدیو جذاب‌تر است.", cat: "analytics" },
+            { en: "Vision", fa: "چشم‌انداز", desc: "اهداف بلندمدتی که کسب‌وکار امید دارد در آینده به آن‌ها دست یابد.", cat: "strategy" },
+
+            { en: "Web analytics", fa: "تحلیل وب", desc: "فرآیند پیگیری و تحلیل رفتار بازدیدکنندگان در سایت برای درک عوامل ایجاد ترافیک و کانورژن.", cat: "analytics" },
+            { en: "Web servers", fa: "سرورهای وب", desc: "کامپیوتری متصل به اینترنت که محتوای سایت را ذخیره (هاست) می‌کند.", cat: "tech" },
+            { en: "Websites", fa: "وب‌سایت‌ها", desc: "خانه دیجیتال کسب‌وکار شما در اینترنت؛ جایی که مشتریان بالقوه درباره شما و خدماتتان می‌آموزند.", cat: "seo" }
+        ];
+
+        // Categories configuration
+        const categories = {
+            'all': { name: 'همه واژه‌ها', icon: '🌍', color: 'bg-primary text-white hover:bg-primary/90' },
+            'seo': { name: 'سئو و وب‌سایت', icon: '🌐', color: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-200' },
+            'social': { name: 'سوشال مدیا', icon: '📱', color: 'bg-pink-100 text-pink-800 hover:bg-pink-200 border border-pink-200' },
+            'ads': { name: 'تبلیغات', icon: '📢', color: 'bg-rose-100 text-rose-800 hover:bg-rose-200 border border-rose-200' },
+            'analytics': { name: 'تحلیل داده', icon: '📈', color: 'bg-blue-100 text-blue-800 hover:bg-blue-200 border border-blue-200' },
+            'strategy': { name: 'استراتژی', icon: '🎯', color: 'bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-200' },
+            'tech': { name: 'هوش مصنوعی و تک', icon: '🤖', color: 'bg-violet-100 text-violet-800 hover:bg-violet-200 border border-violet-200' }
+        };
+
+        const state = {
+            searchTerm: '',
+            activeFilter: 'all'
+        };
+
+        // DOM Elements
+        const termsGrid = document.getElementById('termsGrid');
+        const noResults = document.getElementById('noResults');
+        const searchInput = document.getElementById('searchInput');
+        const searchCount = document.getElementById('searchCount');
+        const filterContainer = document.getElementById('filterContainer');
+        const totalTermsCount = document.getElementById('totalTermsCount');
+        const backToTopBtn = document.getElementById('backToTop');
+
+        // Render Filter Buttons
+        function renderFilters() {
+            filterContainer.innerHTML = '';
+            for (const [key, data] of Object.entries(categories)) {
+                const btn = document.createElement('button');
+                btn.className = `filter-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all transform hover:scale-105 ${key === 'all' ? categories[key].color : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'} shadow-sm flex items-center gap-2`;
+                btn.dataset.filter = key;
+                btn.innerHTML = `<span>${data.icon}</span> ${data.name}`;
+                
+                btn.addEventListener('click', (e) => {
+                    // Reset all styles
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.className = `filter-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all transform hover:scale-105 bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shadow-sm flex items-center gap-2`;
+                    });
+                    
+                    // Apply active style
+                    btn.className = `filter-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all transform hover:scale-105 ${categories[key].color} shadow-md flex items-center gap-2 ring-2 ring-offset-2 ring-${key==='all'?'primary':'slate-300'}`;
+                    
+                    state.activeFilter = key;
+                    renderCards();
+                });
+                filterContainer.appendChild(btn);
+            }
+            totalTermsCount.textContent = glossaryData.length;
+        }
+
+        // Highlight matched text
+        function highlightText(text, term) {
+            if (!term) return text;
+            const regex = new RegExp(`(${term})`, "gi");
+            return text.replace(regex, "<span class='highlight'>$1</span>");
+        }
+
+        // Render Glossary Cards
+        function renderCards() {
+            termsGrid.innerHTML = '';
+            
+            const searchLower = state.searchTerm.toLowerCase();
+            const filteredData = glossaryData.filter(term => {
+                const matchesSearch = term.en.toLowerCase().includes(searchLower) || 
+                                      term.fa.includes(searchLower) ||
+                                      term.desc.includes(searchLower);
+                const matchesFilter = state.activeFilter === 'all' || term.cat === state.activeFilter;
+                return matchesSearch && matchesFilter;
+            });
+
+            // Update search counter
+            if(state.searchTerm) {
+                searchCount.textContent = `${filteredData.length} مورد`;
+                searchCount.classList.remove('hidden');
+            } else {
+                searchCount.classList.add('hidden');
+            }
+
+            if (filteredData.length === 0) {
+                termsGrid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                noResults.classList.add('flex');
+            } else {
+                termsGrid.classList.remove('hidden');
+                noResults.classList.add('hidden');
+                noResults.classList.remove('flex');
+                
+                // Fragment for performance
+                const fragment = document.createDocumentFragment();
+                
+                filteredData.forEach((term, index) => {
+                    const card = document.createElement('div');
+                    card.className = `term-card bg-white rounded-2xl p-6 border border-slate-200 flex flex-col h-full relative overflow-hidden`;
+                    card.style.animationDelay = `${(index % 10) * 0.05}s`;
+                    card.classList.add('animate-fade-in-up');
+                    
+                    const catData = categories[term.cat];
+                    
+                    card.innerHTML = `
+                        <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-slate-50 border border-slate-100 flex items-end justify-start p-4 text-2xl opacity-50 z-0">
+                            ${catData.icon}
+                        </div>
+                        <div class="relative z-10 mb-4 flex justify-between items-start gap-4">
+                            <div class="w-full">
+                                <div class="flex justify-between items-start w-full mb-2">
+                                    <h4 class="text-xl font-black text-dark" dir="ltr" style="text-align: left;">
+                                        ${highlightText(term.en, state.searchTerm)}
+                                    </h4>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold rounded-md ${catData.color}">
+                                        ${catData.name}
+                                    </span>
+                                </div>
+                                <h5 class="text-lg font-bold text-primary">${highlightText(term.fa, state.searchTerm)}</h5>
+                            </div>
+                        </div>
+                        <div class="relative z-10 text-slate-600 text-sm leading-relaxed flex-grow border-t border-slate-100 pt-4 mt-2">
+                            ${highlightText(term.desc, state.searchTerm)}
+                        </div>
+                    `;
+                    fragment.appendChild(card);
+                });
+                termsGrid.appendChild(fragment);
+            }
+        }
+
+        // Debounce function for search
+        function debounce(func, delay) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), delay);
+            };
+        }
+
+        // Setup Search Listener
+        searchInput.addEventListener('input', debounce((e) => {
+            state.searchTerm = e.target.value;
+            renderCards();
+        }, 300));
+
+        // Initialize Chart.js Analytics
+        function initChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            const catCounts = {};
+            glossaryData.forEach(term => {
+                catCounts[term.cat] = (catCounts[term.cat] || 0) + 1;
+            });
+
+            // Exclude 'all' from chart labels
+            const chartCategories = Object.keys(categories).filter(k => k !== 'all');
+            const labels = chartCategories.map(key => `${categories[key].icon} ${categories[key].name}`);
+            const data = chartCategories.map(key => catCounts[key] || 0);
+
+            // Match colors from Tailwind theme
+            const bgColors = [
+                'rgba(16, 185, 129, 0.8)', // seo: emerald
+                'rgba(244, 114, 182, 0.8)', // social: pink
+                'rgba(244, 63, 94, 0.8)',  // ads: rose
+                'rgba(59, 130, 246, 0.8)', // analytics: blue
+                'rgba(245, 158, 11, 0.8)', // strategy: amber
+                'rgba(139, 92, 246, 0.8)'  // tech: violet
+            ];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'تعداد واژه‌های تخصصی',
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            titleFont: { family: 'Vazirmatn', size: 14 },
+                            bodyFont: { family: 'Vazirmatn', size: 14, weight: 'bold' },
+                            rtl: true,
+                            backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Vazirmatn' }, stepSize: 5 },
+                            grid: { color: 'rgba(0,0,0,0.04)', borderDash: [5, 5] },
+                            border: { display: false }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Vazirmatn', weight: 'bold' } },
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Back to Top functionality
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 400) {
+                backToTopBtn.classList.remove('opacity-0', 'invisible');
+                backToTopBtn.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopBtn.classList.add('opacity-0', 'invisible');
+                backToTopBtn.classList.remove('opacity-100', 'visible');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Init App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFilters();
+            renderCards();
+            setTimeout(initChart, 300); // slight delay for smooth rendering
+        });
+
+    </script>
+</body>
+</html>
